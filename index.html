@@ -1,0 +1,656 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,sans-serif);background:transparent;color:#1a3a5c}
+.brand{background:#cce8f8;border-radius:20px 20px 0 0;padding:1rem 1.5rem 0.8rem;display:flex;align-items:center;gap:12px}
+.brand-logo{width:40px;height:40px;border-radius:10px;background:#1a7abf;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.brand-name{font-size:20px;font-weight:700;color:#1a3a5c}
+.brand-tag{font-size:11px;color:#2f6fa0;margin-top:2px}
+.tabs{display:flex;background:#dff0fb;padding:0 1rem;border-bottom:2px solid #b8dff7}
+.tab{padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;color:#5a8fb0;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:8px 8px 0 0;transition:all .15s}
+.tab.active{background:#fff;color:#1a7abf;border-bottom-color:#1a7abf}
+.tab:hover:not(.active){background:#cce8f8}
+.panel{display:none;padding:1.1rem;background:#f5fbff;min-height:200px}
+.panel.active{display:block}
+
+/* notes */
+.note-card{background:#fff;border:2px solid #b8dff7;border-radius:14px;padding:0.9rem 1.1rem;margin-bottom:10px}
+.note-card h3{font-size:14px;font-weight:700;margin-bottom:7px;color:#1a3a5c;display:flex;align-items:center;gap:7px}
+.note-icon{width:24px;height:24px;border-radius:7px;background:#dff0fb;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.note-card p,.note-card li{font-size:13px;color:#2f6fa0;line-height:1.7}
+.note-card ul{padding-left:1.2rem}
+.formula-box{background:#1a7abf;border-radius:10px;padding:10px 14px;text-align:center;font-size:16px;font-weight:700;color:#fff;margin:8px 0}
+.formula-sub{font-size:11px;font-weight:400;opacity:.85;display:block;margin-top:2px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.formula-box{animation:pulse 2.5s ease-in-out infinite}
+
+/* animation panel */
+.anim-btn-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.anim-btn{padding:7px 16px;border-radius:20px;border:2px solid #1a7abf;background:#fff;color:#1a7abf;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.anim-btn.active,.anim-btn:hover{background:#1a7abf;color:#fff}
+
+/* two-rect layout */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.rect-block{background:#fff;border:2px solid #b8dff7;border-radius:14px;padding:0.8rem}
+.rect-block h4{font-size:12px;font-weight:700;color:#1a7abf;margin-bottom:8px;text-align:center}
+
+/* input row */
+.dim-row{display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.dim-row label{font-size:11px;color:#5a8fb0;font-weight:600}
+.dim-inp{width:52px;padding:4px 6px;font-size:13px;font-weight:700;border:2px solid #b8dff7;border-radius:8px;text-align:center;color:#1a3a5c;background:#f0f8ff;outline:none}
+.dim-inp:focus{border-color:#1a7abf}
+
+/* formula side panel */
+.formula-side{background:#fff;border:2px solid #b8dff7;border-radius:14px;padding:0.8rem;margin-bottom:10px}
+.formula-side h4{font-size:12px;font-weight:700;color:#1a7abf;margin-bottom:6px;text-align:center}
+.f-line{font-size:12px;color:#1a3a5c;line-height:1.9;font-weight:500}
+.f-line .hl{color:#1a7abf;font-weight:700}
+.f-eq{font-size:13px;font-weight:700;color:#1a3a5c;margin-top:4px;padding-top:4px;border-top:1.5px solid #dff0fb}
+.f-eq .hl{color:#1a7abf}
+
+/* slider row */
+.ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.ctrl-row label{font-size:11px;color:#2f6fa0;font-weight:600;min-width:130px}
+.ctrl-row input[type=range]{flex:1;accent-color:#1a7abf}
+.ctrl-val{font-size:13px;font-weight:700;min-width:28px;text-align:center;background:#dff0fb;color:#1a3a5c;border-radius:6px;padding:2px 5px}
+
+.anim-desc{font-size:12px;color:#2f6fa0;line-height:1.6;background:#dff0fb;border-radius:10px;padding:8px 12px;text-align:center;margin-top:4px}
+
+/* word problems */
+.prob-card{background:#fff;border:2px solid #b8dff7;border-radius:14px;padding:0.9rem 1.1rem;margin-bottom:10px}
+.prob-header{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.prob-num{width:24px;height:24px;border-radius:50%;background:#1a7abf;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prob-title{font-size:13px;font-weight:700;color:#1a3a5c}
+.badge{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;margin-left:auto}
+.badge-easy{background:#d4f0d4;color:#1a5c1a}
+.badge-med{background:#faeeda;color:#633806}
+.badge-hard{background:#fce0e0;color:#7a1a1a}
+.prob-q{font-size:13px;color:#2f6fa0;line-height:1.7;margin-bottom:8px}
+.ans-btn{padding:5px 14px;border-radius:20px;border:2px solid #1a7abf;background:#fff;color:#1a7abf;font-size:11px;font-weight:600;cursor:pointer}
+.ans-btn:hover{background:#dff0fb}
+.prob-ans{font-size:12px;color:#1a3a5c;background:#dff0fb;border-radius:8px;padding:8px 12px;margin-top:7px;display:none;line-height:1.7}
+.prob-ans.show{display:block}
+.footer{background:#dff0fb;border-radius:0 0 20px 20px;padding:7px 1.5rem;display:flex;justify-content:space-between}
+.footer span{font-size:11px;color:#5a8fb0;font-weight:600}
+</style>
+
+<div class="brand">
+  <div class="brand-logo">JJ</div>
+  <div><div class="brand-name">JJMath</div><div class="brand-tag">Area of triangles — let's learn together!</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('notes')">Notes</button>
+  <button class="tab" onclick="showTab('explore')">Animation</button>
+  <button class="tab" onclick="showTab('problems')">Word problems</button>
+</div>
+
+<!-- NOTES -->
+<div id="tab-notes" class="panel active">
+  <div class="note-card">
+    <h3><div class="note-icon">📐</div>What is area?</h3>
+    <p>Area is how much flat space a shape takes up. We measure it in square units like cm² or m².</p>
+  </div>
+  <div class="note-card">
+    <h3><div class="note-icon">▭</div>Area of a rectangle</h3>
+    <div class="formula-box">Area = base × height<span class="formula-sub">e.g. 6 cm × 4 cm = 24 cm²</span></div>
+  </div>
+  <div class="note-card">
+    <h3><div class="note-icon">△</div>Area of a triangle</h3>
+    <p>A triangle is always <strong>half</strong> of its surrounding rectangle. So:</p>
+    <div class="formula-box">Area = ½ × base × height<span class="formula-sub">e.g. ½ × 6 × 4 = 12 cm²</span></div>
+    <p style="margin-top:7px">No matter where the apex sits along the top edge, the area stays the same — because base and height haven't changed!</p>
+  </div>
+  <div class="note-card">
+    <h3><div class="note-icon">✂</div>The big secret</h3>
+    <ul>
+      <li>Cut a rectangle into 2, 4, or even 8 triangles — total shaded area is always ½ of the rectangle</li>
+      <li>Moving the apex left or right does NOT change the area</li>
+      <li>Each triangle's base × height always equals the rectangle's area</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ANIMATION -->
+<div id="tab-explore" class="panel">
+  <div class="anim-btn-row">
+    <button class="anim-btn active" id="btn0" onclick="setAnim(0)">Apex moves</button>
+    <button class="anim-btn" id="btn1" onclick="setAnim(1)">Split triangles</button>
+  </div>
+
+  <!-- ANIM 0: apex moves -->
+  <div id="anim0-wrap">
+    <div class="two-col">
+      <div class="rect-block">
+        <h4>Rectangle 1</h4>
+        <div class="dim-row">
+          <label>Base</label>
+          <input class="dim-inp" id="a0-b1" type="number" min="10" max="99" value="60" oninput="clampDim(this);redraw0()">
+          <span style="font-size:11px;color:#5a8fb0">cm</span>
+          <label style="margin-left:6px">Height</label>
+          <input class="dim-inp" id="a0-h1" type="number" min="5" max="50" value="20" oninput="clampDim(this);redraw0()">
+          <span style="font-size:11px;color:#5a8fb0">cm</span>
+        </div>
+        <canvas id="cv0a" height="140" style="width:100%;display:block"></canvas>
+      </div>
+      <div class="rect-block">
+        <h4>Rectangle 2</h4>
+        <div class="dim-row">
+          <label>Base</label>
+          <input class="dim-inp" id="a0-b2" type="number" min="10" max="99" value="40" oninput="clampDim(this);redraw0()">
+          <span style="font-size:11px;color:#5a8fb0">cm</span>
+          <label style="margin-left:6px">Height</label>
+          <input class="dim-inp" id="a0-h2" type="number" min="5" max="50" value="30" oninput="clampDim(this);redraw0()">
+          <span style="font-size:11px;color:#5a8fb0">cm</span>
+        </div>
+        <canvas id="cv0b" height="140" style="width:100%;display:block"></canvas>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="formula-side">
+        <h4>Rectangle 1 formula</h4>
+        <div class="f-line" id="f0a">—</div>
+        <div class="f-eq" id="feq0a">—</div>
+      </div>
+      <div class="formula-side">
+        <h4>Rectangle 2 formula</h4>
+        <div class="f-line" id="f0b">—</div>
+        <div class="f-eq" id="feq0b">—</div>
+      </div>
+    </div>
+    <div class="anim-desc">The apex slides back and forth — but the shaded area never changes! Both rectangles show the same rule.</div>
+  </div>
+
+  <!-- ANIM 1: split triangles -->
+  <div id="anim1-wrap" style="display:none">
+    <div class="two-col">
+      <!-- LEFT: plain half-rectangle -->
+      <div class="rect-block">
+        <h4>One triangle = half the rectangle</h4>
+        <div class="dim-row">
+          <label>Base</label>
+          <input class="dim-inp" id="a1-b1" type="number" min="10" max="99" value="60" oninput="clampDim(this);redrawSplit()">
+          <span style="font-size:11px;color:#5a8fb0">cm</span>
+          <label style="margin-left:6px">Height</label>
+          <input class="dim-inp" id="a1-h1" type="number" min="5" max="50" value="20" oninput="clampDim(this);redrawSplit()">
+          <span style="font-size:11px;color:#5a8fb0">cm</span>
+        </div>
+        <canvas id="cv1a" height="160" style="width:100%;display:block"></canvas>
+        <div class="formula-side" style="margin-top:8px">
+          <h4>Formula</h4>
+          <div class="f-line" id="f1a" style="font-size:11px;line-height:1.8">—</div>
+          <div class="f-eq" id="feq1a">—</div>
+        </div>
+      </div>
+      <!-- RIGHT: draggable split triangles -->
+      <div class="rect-block">
+        <h4>Drag the dots to move apexes</h4>
+        <div class="dim-row">
+          <label>Triangles</label>
+          <input type="range" id="n-tri" min="1" max="5" value="2" step="1" oninput="initDots();redrawSplit()" style="width:80px;accent-color:#1a7abf">
+          <span class="ctrl-val" id="n-out" style="margin-left:4px">2</span>
+        </div>
+        <canvas id="cv1b" height="160" style="width:100%;display:block;cursor:grab"></canvas>
+        <div class="formula-side" style="margin-top:8px">
+          <h4>Formula</h4>
+          <div class="f-line" id="f1b" style="font-size:11px;line-height:1.8">—</div>
+          <div class="f-eq" id="feq1b">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="anim-desc">The left shows one triangle = ½ of rectangle. On the right, drag the <strong>blue dots</strong> to move each apex. No matter where you drag, the total shaded area never changes!</div>
+  </div>
+</div>
+
+<!-- WORD PROBLEMS -->
+<div id="tab-problems" class="panel">
+  <div class="prob-card">
+    <div class="prob-header"><div class="prob-num">1</div><div class="prob-title">The birthday banner</div><span class="badge badge-easy">Easy</span></div>
+    <div class="prob-q">Mia makes a triangular banner 10 cm wide and 8 cm tall. What is the area?</div>
+    <button class="ans-btn" onclick="tog(this)">Show answer</button>
+    <div class="prob-ans">½ × 10 × 8 = <strong>40 cm²</strong></div>
+  </div>
+  <div class="prob-card">
+    <div class="prob-header"><div class="prob-num">2</div><div class="prob-title">The sandwich cut</div><span class="badge badge-easy">Easy</span></div>
+    <div class="prob-q">Zoe cuts a 12 cm × 8 cm rectangular sandwich diagonally. What is the area of each triangle half?</div>
+    <button class="ans-btn" onclick="tog(this)">Show answer</button>
+    <div class="prob-ans">½ × 12 × 8 = <strong>48 cm²</strong> each</div>
+  </div>
+  <div class="prob-card">
+    <div class="prob-header"><div class="prob-num">3</div><div class="prob-title">The playground tiles</div><span class="badge badge-med">Medium</span></div>
+    <div class="prob-q">A tile is 60 cm wide and 20 cm tall. It's divided into 4 equal triangles. What is each triangle's area? What is the total shaded area?</div>
+    <button class="ans-btn" onclick="tog(this)">Show answer</button>
+    <div class="prob-ans">Each base = 60 ÷ 4 = 15 cm<br>Each area = ½ × 15 × 20 = <strong>150 cm²</strong><br>Total = 4 × 150 = <strong>600 cm²</strong> = ½ × 60 × 20 ✓</div>
+  </div>
+  <div class="prob-card">
+    <div class="prob-header"><div class="prob-num">4</div><div class="prob-title">The kite factory</div><span class="badge badge-med">Medium</span></div>
+    <div class="prob-q">Two kites are cut from the same 60 cm × 20 cm rectangle. Kite A has its apex at the top-left. Kite B has its apex at the top-middle. Are their areas equal?</div>
+    <button class="ans-btn" onclick="tog(this)">Show answer</button>
+    <div class="prob-ans">Yes! Both = ½ × 60 × 20 = <strong>600 cm²</strong>. Apex position doesn't matter!</div>
+  </div>
+  <div class="prob-card">
+    <div class="prob-header"><div class="prob-num">5</div><div class="prob-title">The garden bed</div><span class="badge badge-hard">Tricky</span></div>
+    <div class="prob-q">A garden is 48 m wide and 15 m tall, divided into 6 equal triangles. What is each triangle's area? What fraction of the garden is one triangle?</div>
+    <button class="ans-btn" onclick="tog(this)">Show answer</button>
+    <div class="prob-ans">Each base = 8 m, area = ½ × 8 × 15 = <strong>60 m²</strong><br>Fraction = 60 ÷ 720 = <strong>1/12</strong></div>
+  </div>
+  <div class="prob-card">
+    <div class="prob-header"><div class="prob-num">6</div><div class="prob-title">The farm field</div><span class="badge badge-hard">Tricky</span></div>
+    <div class="prob-q">Farmer Joe has an 80 m × 30 m field split into 5 equal triangles. Seeds cost $3/m². How much to plant one triangle?</div>
+    <button class="ans-btn" onclick="tog(this)">Show answer</button>
+    <div class="prob-ans">Each triangle = ½ × (80/5) × 30 = <strong>240 m²</strong><br>Cost = 240 × $3 = <strong>$720</strong></div>
+  </div>
+</div>
+
+<div class="footer"><span>JJMath</span><span>Area = ½ × b × h</span></div>
+
+<script>
+const COLS=['#378ADD','#1D9E75','#EF9F27','#D85A30','#7F77DD','#D4537E'];
+let raf=null,tick=0,curAnim=0;
+
+function showTab(id){
+  ['notes','explore','problems'].forEach((t,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',t===id);
+    document.getElementById('tab-'+t).classList.toggle('active',t===id);
+  });
+  if(id==='explore'&&curAnim===0)startApex();
+  else stopLoop();
+}
+
+function setAnim(m){
+  curAnim=m;
+  [0,1].forEach(i=>{
+    document.getElementById('btn'+i).classList.toggle('active',i===m);
+    document.getElementById('anim'+i+'-wrap').style.display=i===m?'block':'none';
+  });
+  stopLoop();
+  if(m===0)startApex();
+  else{redrawSplit();stopLoop();}
+}
+
+function tog(btn){
+  const a=btn.nextElementSibling;
+  const s=!a.classList.contains('show');
+  a.classList.toggle('show',s);
+  btn.textContent=s?'Hide answer':'Show answer';
+}
+
+function clampDim(el){
+  el.value=Math.max(+el.min,Math.min(+el.max,+el.value||+el.min));
+}
+
+function dimColor(){return '#1a7abf'}
+function labelColor(){return '#1a3a5c'}
+
+/* ---- DRAW RECT + TRIANGLE(S) ---- */
+function drawRectWithTriangles(cvId,baseVal,hVal,apexFracs,splitMode){
+  const cv=document.getElementById(cvId);
+  cv.width=cv.offsetWidth||280;
+  const W=cv.width,H=cv.height;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const PAD_L=28,PAD_R=12,PAD_T=14,PAD_B=24;
+  const rW=W-PAD_L-PAD_R, rH=H-PAD_T-PAD_B;
+  const rx=PAD_L,ry=PAD_T;
+
+  // rect fill + border
+  ctx.fillStyle='#f0f8ff';
+  ctx.fillRect(rx,ry,rW,rH);
+  ctx.strokeStyle='#b8dff7';ctx.lineWidth=2;
+  ctx.strokeRect(rx,ry,rW,rH);
+
+  // draw each triangle
+  const n=apexFracs.length;
+  const segPx=rW/n;
+
+  for(let i=0;i<n;i++){
+    const bxPx=rx+i*segPx;
+    const apexPx=rx+apexFracs[i]*rW;
+    ctx.beginPath();
+    ctx.moveTo(bxPx,ry+rH);
+    ctx.lineTo(bxPx+segPx,ry+rH);
+    ctx.lineTo(apexPx,ry);
+    ctx.closePath();
+    ctx.fillStyle=COLS[i%COLS.length]+'55';ctx.fill();
+    ctx.strokeStyle=COLS[i%COLS.length];ctx.lineWidth=1.5;ctx.stroke();
+  }
+
+  // height label (left side)
+  ctx.save();
+  ctx.strokeStyle='#1a7abf';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(rx-8,ry);ctx.lineTo(rx-8,ry+rH);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rx-12,ry);ctx.lineTo(rx-4,ry);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rx-12,ry+rH);ctx.lineTo(rx-4,ry+rH);ctx.stroke();
+  ctx.fillStyle='#1a7abf';ctx.font='bold 10px var(--font-sans,sans-serif)';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.translate(rx-18,ry+rH/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('h='+hVal,0,0);ctx.restore();
+  ctx.restore();
+
+  // base segment labels (bottom)
+  const segCm=baseVal/n;
+  for(let i=0;i<n;i++){
+    const bxPx=rx+i*segPx;
+    ctx.fillStyle=COLS[i%COLS.length];
+    ctx.font='bold 10px var(--font-sans,sans-serif)';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText(segCm.toFixed(1),bxPx+segPx/2,ry+rH+3);
+  }
+
+  // divider lines
+  ctx.setLineDash([3,3]);ctx.strokeStyle='#b8dff7';ctx.lineWidth=1;
+  for(let i=1;i<n;i++){
+    const lx=rx+i*segPx;
+    ctx.beginPath();ctx.moveTo(lx,ry);ctx.lineTo(lx,ry+rH);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // apex dot on each triangle
+  for(let i=0;i<n;i++){
+    const apexPx=rx+apexFracs[i]*rW;
+    ctx.beginPath();ctx.arc(apexPx,ry,4,0,Math.PI*2);
+    ctx.fillStyle=COLS[i%COLS.length];ctx.fill();
+  }
+}
+
+/* ---- FORMULA UPDATER ---- */
+function updateFormula(fId, eqId, baseVal, hVal, apexFracs){
+  const n=apexFracs.length;
+  const segCm=baseVal/n;
+  const eachArea=(0.5*segCm*hVal);
+  const total=(eachArea*n).toFixed(1);
+  let fLine='', eq='';
+
+  if(n===1){
+    fLine=`½ × <span class="hl">${segCm.toFixed(1)}</span> × <span class="hl">${hVal}</span> =`;
+    eq=`<span class="hl">${eachArea.toFixed(1)} cm²</span>`;
+  } else {
+    const parts=[];
+    for(let i=0;i<n;i++){
+      parts.push(`½×<span style="color:${COLS[i%COLS.length]};font-weight:700">${segCm.toFixed(1)}</span>×<span class="hl">${hVal}</span>`);
+    }
+    fLine=parts.join(' + ')+' =';
+    eq=`<span class="hl">${total} cm²</span>`;
+  }
+  document.getElementById(fId).innerHTML=fLine;
+  document.getElementById(eqId).innerHTML=eq;
+}
+
+/* ---- ANIM 0: apex slides ---- */
+function redraw0(){
+  const b1=+(document.getElementById('a0-b1').value)||60;
+  const h1=+(document.getElementById('a0-h1').value)||20;
+  const b2=+(document.getElementById('a0-b2').value)||40;
+  const h2=+(document.getElementById('a0-h2').value)||30;
+  const frac=0.5+Math.sin(tick/70)*0.38;
+  drawRectWithTriangles('cv0a',b1,h1,[frac],false);
+  drawRectWithTriangles('cv0b',b2,h2,[frac],false);
+  updateFormula('f0a','feq0a',b1,h1,[frac]);
+  updateFormula('f0b','feq0b',b2,h2,[frac]);
+}
+
+function startApex(){
+  if(raf)return;
+  function loop(){tick++;redraw0();raf=requestAnimationFrame(loop);}
+  raf=requestAnimationFrame(loop);
+}
+function stopLoop(){if(raf){cancelAnimationFrame(raf);raf=null;}}
+
+/* ---- ANIM 1: split triangles ---- */
+// draggable base divider points on right diagram
+// baseDivFracs: internal division points between triangles (n-1 points for n triangles)
+let dotFracs=[];
+let baseDivFracs=[];
+let dragging=-1;
+let draggingBase=-1;
+
+function initDots(){
+  const n=+(document.getElementById('n-tri').value)||2;
+  dotFracs=[];
+  baseDivFracs=[];
+  for(let i=0;i<n;i++) dotFracs.push((i+0.5)/n);
+  for(let i=1;i<n;i++) baseDivFracs.push(i/n);
+}
+
+function drawLeftHalf(){
+  const b=+(document.getElementById('a1-b1').value)||60;
+  const h=+(document.getElementById('a1-h1').value)||20;
+  const cv=document.getElementById('cv1a');
+  cv.width=cv.offsetWidth||280;
+  const W=cv.width,H=cv.height;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const PL=28,PR=12,PT=14,PB=28;
+  const rW=W-PL-PR,rH=H-PT-PB;
+  const rx=PL,ry=PT;
+
+  ctx.fillStyle='#f0f8ff';ctx.fillRect(rx,ry,rW,rH);
+  ctx.strokeStyle='#b8dff7';ctx.lineWidth=2;ctx.strokeRect(rx,ry,rW,rH);
+
+  ctx.beginPath();
+  ctx.moveTo(rx,ry+rH);ctx.lineTo(rx+rW,ry+rH);ctx.lineTo(rx+rW/2,ry);
+  ctx.closePath();
+  ctx.fillStyle=COLS[0]+'55';ctx.fill();
+  ctx.strokeStyle=COLS[0];ctx.lineWidth=2;ctx.stroke();
+
+  ctx.beginPath();ctx.arc(rx+rW/2,ry,6,0,Math.PI*2);
+  ctx.fillStyle=COLS[0];ctx.fill();
+
+  ctx.strokeStyle='#1a7abf';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(rx-8,ry);ctx.lineTo(rx-8,ry+rH);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rx-12,ry);ctx.lineTo(rx-4,ry);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rx-12,ry+rH);ctx.lineTo(rx-4,ry+rH);ctx.stroke();
+  ctx.save();ctx.fillStyle='#1a7abf';ctx.font='bold 10px sans-serif';
+  ctx.textAlign='center';ctx.translate(rx-20,ry+rH/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('h='+h,0,0);ctx.restore();
+
+  ctx.fillStyle=COLS[0];ctx.font='bold 10px sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('base='+b+' cm',rx+rW/2,ry+rH+4);
+
+  updateFormula('f1a','feq1a',b,h,[0.5]);
+}
+
+function drawRightSplit(){
+  const n=dotFracs.length;
+  const b=+(document.getElementById('a1-b1').value)||60;
+  const h=+(document.getElementById('a1-h1').value)||20;
+  const cv=document.getElementById('cv1b');
+  cv.width=cv.offsetWidth||280;
+  const W=cv.width,H=cv.height;
+  const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const PL=28,PR=12,PT=14,PB=28;
+  const rW=W-PL-PR,rH=H-PT-PB;
+  const rx=PL,ry=PT;
+
+  ctx.fillStyle='#f0f8ff';ctx.fillRect(rx,ry,rW,rH);
+  ctx.strokeStyle='#b8dff7';ctx.lineWidth=2;ctx.strokeRect(rx,ry,rW,rH);
+
+  // build boundary fracs: [0, ...baseDivFracs, 1]
+  const bounds=[0,...baseDivFracs,1];
+
+  // draw triangles using boundary fracs for base segments
+  for(let i=0;i<n;i++){
+    const x0=rx+bounds[i]*rW;
+    const x1=rx+bounds[i+1]*rW;
+    const apexPx=rx+dotFracs[i]*rW;
+    ctx.beginPath();
+    ctx.moveTo(x0,ry+rH);ctx.lineTo(x1,ry+rH);ctx.lineTo(apexPx,ry);
+    ctx.closePath();
+    ctx.fillStyle=COLS[i%COLS.length]+'55';ctx.fill();
+    ctx.strokeStyle=COLS[i%COLS.length];ctx.lineWidth=1.5;ctx.stroke();
+  }
+
+  // divider lines at each base division point
+  ctx.setLineDash([3,3]);ctx.strokeStyle='#b8dff7';ctx.lineWidth=1;
+  for(let i=0;i<baseDivFracs.length;i++){
+    const lx=rx+baseDivFracs[i]*rW;
+    ctx.beginPath();ctx.moveTo(lx,ry);ctx.lineTo(lx,ry+rH);ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // base segment length labels — shown above the bottom edge inside each triangle's base span
+  for(let i=0;i<n;i++){
+    const segFrac=bounds[i+1]-bounds[i];
+    const segCm=(segFrac*b).toFixed(1);
+    const midX=rx+(bounds[i]+segFrac/2)*rW;
+    // pill background
+    const lw=ctx.measureText(segCm+' cm').width+10;
+    ctx.fillStyle=COLS[i%COLS.length]+'22';
+    ctx.beginPath();ctx.roundRect(midX-lw/2,ry+rH+6,lw,16,6);ctx.fill();
+    ctx.fillStyle=COLS[i%COLS.length];ctx.font='bold 10px sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText(segCm+' cm',midX,ry+rH+8);
+  }
+
+  // height label
+  ctx.strokeStyle='#1a7abf';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(rx-8,ry);ctx.lineTo(rx-8,ry+rH);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rx-12,ry);ctx.lineTo(rx-4,ry);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(rx-12,ry+rH);ctx.lineTo(rx-4,ry+rH);ctx.stroke();
+  ctx.save();ctx.fillStyle='#1a7abf';ctx.font='bold 10px sans-serif';
+  ctx.textAlign='center';ctx.translate(rx-20,ry+rH/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('h='+h,0,0);ctx.restore();
+
+  // apex dots (top edge, draggable)
+  for(let i=0;i<n;i++){
+    const apexPx=rx+dotFracs[i]*rW;
+    ctx.beginPath();ctx.arc(apexPx,ry,7,0,Math.PI*2);
+    ctx.fillStyle='#fff';ctx.fill();
+    ctx.strokeStyle=COLS[i%COLS.length];ctx.lineWidth=2.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(apexPx,ry,3,0,Math.PI*2);ctx.fillStyle=COLS[i%COLS.length];ctx.fill();
+  }
+
+  // fixed end-point dots at base corners
+  [0,1].forEach(f=>{
+    const bxPx=rx+f*rW;
+    ctx.beginPath();ctx.arc(bxPx,ry+rH,6,0,Math.PI*2);
+    ctx.fillStyle='#1a7abf';ctx.fill();
+  });
+  // base division dots (bottom edge, draggable) — inner division points
+  for(let i=0;i<baseDivFracs.length;i++){
+    const bxPx=rx+baseDivFracs[i]*rW;
+    // shadow ring to make it obvious
+    ctx.beginPath();ctx.arc(bxPx,ry+rH,10,0,Math.PI*2);
+    ctx.fillStyle='rgba(26,122,191,0.15)';ctx.fill();
+    ctx.beginPath();ctx.arc(bxPx,ry+rH,7,0,Math.PI*2);
+    ctx.fillStyle='#fff';ctx.fill();
+    ctx.strokeStyle='#1a3a5c';ctx.lineWidth=2.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(bxPx,ry+rH,3.5,0,Math.PI*2);ctx.fillStyle='#1a3a5c';ctx.fill();
+  }
+
+  // top border re-draw
+  ctx.strokeStyle='#b8dff7';ctx.lineWidth=2;ctx.strokeRect(rx,ry,rW,rH);
+
+  updateFormula('f1b','feq1b',b,h,bounds.slice(0,-1).map((_,i)=>bounds[i+1]-bounds[i]));
+}
+
+function redrawSplit(){
+  const n=+(document.getElementById('n-tri').value)||2;
+  document.getElementById('n-out').textContent=n;
+  if(dotFracs.length!==n) initDots();
+  drawLeftHalf();
+  drawRightSplit();
+}
+
+function updateFormula(fId,eqId,baseVal,hVal,segFracs){
+  const n=segFracs.length;
+  const total=(0.5*baseVal*hVal).toFixed(1);
+  let fLine='',eq='';
+  if(n===1){
+    const bSeg=(baseVal*segFracs[0]).toFixed(1);
+    fLine=`½ × <span class="hl">${bSeg}</span> × <span class="hl">${hVal}</span> =`;
+    eq=`<span class="hl">${total} cm²</span>`;
+  } else {
+    const parts=segFracs.map((sf,i)=>{
+      const bSeg=(baseVal*sf).toFixed(1);
+      return `½×<span style="color:${COLS[i%COLS.length]};font-weight:700">${bSeg}</span>×<span class="hl">${hVal}</span>`;
+    });
+    fLine=parts.join(' + ')+' =';
+    eq=`<span class="hl">${total} cm²</span>`;
+  }
+  document.getElementById(fId).innerHTML=fLine;
+  document.getElementById(eqId).innerHTML=eq;
+}
+
+function startDrag(e){
+  const cv=document.getElementById('cv1b');
+  const r=cv.getBoundingClientRect();
+  const W=cv.width,H=cv.height;
+  const PL=28,PR=12,PT=14,PB=28;
+  const rW=W-PL-PR,rH=H-PT-PB;
+  const clientX=e.touches?e.touches[0].clientX:e.clientX;
+  const clientY=e.touches?e.touches[0].clientY:e.clientY;
+  const cx=(clientX-r.left)*(W/r.width);
+  const cy=(clientY-r.top)*(H/r.height);
+  const ry=PT;
+
+  // check base division dots first (bottom edge) — larger hit target 14px
+  for(let i=0;i<baseDivFracs.length;i++){
+    const bxPx=PL+baseDivFracs[i]*rW;
+    if(Math.hypot(cx-bxPx,cy-(ry+rH))<16){draggingBase=i;dragging=-1;e.preventDefault();return;}
+  }
+  // check apex dots (top edge)
+  for(let i=0;i<dotFracs.length;i++){
+    const apexPx=PL+dotFracs[i]*rW;
+    if(Math.hypot(cx-apexPx,cy-ry)<14){dragging=i;draggingBase=-1;e.preventDefault();return;}
+  }
+}
+function onDrag(e){
+  if(dragging<0&&draggingBase<0)return;
+  e.preventDefault();
+  const cv=document.getElementById('cv1b');
+  const r=cv.getBoundingClientRect();
+  const W=cv.width;
+  const PL=28,PR=12,n=dotFracs.length;
+  const rW=W-PL-PR;
+  const clientX=e.touches?e.touches[0].clientX:e.clientX;
+  const rawPx=(clientX-r.left)*(W/r.width)-PL;
+  const frac=Math.max(0.01,Math.min(0.99,rawPx/rW));
+
+  if(dragging>=0){
+    const bounds=[0,...baseDivFracs,1];
+    const lo=bounds[dragging]+0.02, hi=bounds[dragging+1]-0.02;
+    dotFracs[dragging]=Math.max(lo,Math.min(hi,frac));
+  } else if(draggingBase>=0){
+    const lo=(draggingBase>0?baseDivFracs[draggingBase-1]:0)+0.05;
+    const hi=(draggingBase<baseDivFracs.length-1?baseDivFracs[draggingBase+1]:1)-0.05;
+    baseDivFracs[draggingBase]=Math.max(lo,Math.min(hi,frac));
+    // keep apex dot within its new segment
+    const bounds=[0,...baseDivFracs,1];
+    for(let i=0;i<n;i++){
+      dotFracs[i]=Math.max(bounds[i]+0.02,Math.min(bounds[i+1]-0.02,dotFracs[i]));
+    }
+  }
+  drawRightSplit();
+}
+function endDrag(){dragging=-1;draggingBase=-1;}
+
+window.addEventListener('load',()=>{
+  const cv=document.getElementById('cv1b');
+  cv.addEventListener('mousedown',startDrag);
+  cv.addEventListener('touchstart',startDrag,{passive:false});
+  window.addEventListener('mousemove',onDrag);
+  window.addEventListener('touchmove',onDrag,{passive:false});
+  window.addEventListener('mouseup',endDrag);
+  window.addEventListener('touchend',endDrag);
+  initDots();
+  redrawSplit();
+});
+
+/* init */
+window.addEventListener('load',()=>{
+  document.querySelectorAll('canvas').forEach(c=>{c.width=c.offsetWidth||280});
+  redraw0();
+  initDots();redrawSplit();
+});
+window.addEventListener('resize',()=>{
+  if(curAnim===1)redrawSplit();
+});
+
+// tab switching from anim
+document.querySelectorAll('.tab').forEach((t,i)=>{
+  t.addEventListener('click',()=>showTab(['notes','explore','problems'][i]));
+});
+</script>
